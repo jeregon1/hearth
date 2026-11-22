@@ -36,6 +36,7 @@ import { BILL_IMAGE_PROMPT, BILL_SCHEMA, BILL_SYSTEM, billPrompt, chargeLines, c
 import { detectProvider, extractJson, sanitizePayload, SYSTEM, userPrompt, validateInsight } from '../insight-schema.js';
 import { SCENE_SCHEMA, SCENE_SYSTEM, sanitizeSceneRequest, scenePrompt, validateSceneDraft } from '../scene-schema.js';
 import { GUIDE_SCHEMA, GUIDE_SYSTEM, guideKey, guidePrompt, sanitizeDevice, sanitizeSupport, sanitizeSymptom, validateGuide } from '../device-schema.js';
+import { ranged } from './ranged.js';
 
 const EDGE_DAILY_CAP = 150; // free insights per UTC day (~17 neurons each); the 10k free allowance is shared with COLD GAS
 const EDGE_HOURLY_PER_IP = 15;
@@ -437,6 +438,7 @@ async function handoffTake(req, env, id) {
 
 export async function handle(req, env) {
   const url = new URL(req.url);
+  if (url.pathname.startsWith('/hearth/reel/') && env.ASSETS) return ranged(req, env);
   if (!url.pathname.startsWith('/hearth/api/')) return env.ASSETS ? env.ASSETS.fetch(req) : json({ error: 'not found' }, 404);
   const path = url.pathname.slice('/hearth/api'.length);
   if (path === '/app-icon' && req.method === 'GET') return ensureTables(env.DB).then(() => appIcon(url, env));

@@ -11,7 +11,7 @@
   "previews": {},
   "main": "src/worker/index.js",
   // The Worker only runs for /hearth/api/*; everything else is static assets.
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/hearth/api/*"] },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/hearth/api/*", "/hearth/reel/*"] },
   // The default brain: Gemma 4 on Workers AI, through Prompter (github.com/mutaaf/prompter), which shares the
   // account's free allowance between apps (Hearth: 1,500 neurons a day guaranteed). Own-key calls never go through it.
   "services": [{ "binding": "AI", "service": "prompter", "props": { "app": "hearth" } }],
