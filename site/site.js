@@ -154,4 +154,16 @@
     measure();
   }
 
+  // Reel: the phone-shaped still on phones; reduced motion never plays it.
+  var reel = document.querySelector('.reel-video');
+  if (reel && window.matchMedia) {
+    if (matchMedia('(max-width: 700px)').matches) reel.poster = 'reel/poster-9x16.jpg';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      reel.autoplay = false;
+      reel.removeAttribute('autoplay');
+      reel.preload = 'none';
+      reel.pause();
+    }
+  }
+
 })();

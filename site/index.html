@@ -61,6 +61,22 @@
       <a class="scroll-cue" href="#setup" aria-label="Scroll to setup"><span></span></a>
     </section>
 
+    <!-- Reel: the 18 s cut, under the hero on the same sky. Phones (≤700px) get the 9:16 file;
+         reduced motion gets the still only (site.css hides the video, site.js stops it). -->
+    <section class="reel" aria-label="Hearth in a living room">
+      <figure class="reel-frame rise">
+        <video class="reel-video" autoplay muted loop playsinline preload="metadata" poster="reel/poster-16x9.jpg" aria-label="Hearth in a living room: one remote for every TV, scenes in one tap">
+          <source media="(max-width: 700px)" src="reel/hero-9x16.mp4" type="video/mp4">
+          <source src="reel/hero-16x9.mp4" type="video/mp4">
+        </video>
+        <picture class="reel-still">
+          <source media="(max-width: 700px)" srcset="reel/poster-9x16.jpg">
+          <img src="reel/poster-16x9.jpg" alt="A phone running Hearth: one remote, every TV" width="1280" height="720" loading="lazy">
+        </picture>
+      </figure>
+      <p class="reel-cap"><span class="ember" aria-hidden="true"></span>Movie night, one tap. Any screen becomes a hearth.</p>
+    </section>
+
     <section class="story" id="setup" aria-labelledby="setup-title">
       <header class="story-head">
         <p class="kicker">Setup</p>
