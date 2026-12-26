@@ -84,7 +84,7 @@
       id: id, brand: brand, name: name, room: room, model: model, ip: ip, paired: paired, canWake: true,
       capabilities: { lg: LG_CAPS, samsung: SAMSUNG_CAPS, roku: ROKU_CAPS, androidtv: GTV_CAPS, appletv: ATV_CAPS }[brand],
       since: Date.now() - Math.round(Math.random() * 3 * 3600e3),
-      state: Object.assign({ online: false, power: 'off', volume: null, muted: null, app: null }, brand === 'lg' ? { brightness: 70 } : {}, state),
+      state: Object.assign({ online: false, power: 'off', volume: null, muted: null, app: null }, brand === 'lg' ? { brightness: 70, pictureMode: 'cinema', pictureModes: ['personalized', 'vivid', 'normal', 'eco', 'cinema', 'game', 'filmMaker', 'expert1', 'expert2'] } : {}, state),
     };
   }
 
@@ -620,6 +620,12 @@
       var t = find(m[1]);
       if (!t.capabilities.brightness) throw new Error('Setting the brightness isn’t supported on this TV');
       change(t, { brightness: Math.max(0, Math.min(100, Math.round(Number(body.level) || 0))) });
+      return { ok: true };
+    }],
+    ['POST', /^\/tvs\/([\w-]+)\/picture-mode$/, function (m, body) {
+      // Like the TV: each mode keeps its own brightness.
+      var levels = { personalized: 70, vivid: 100, normal: 80, eco: 50, cinema: 70, game: 90, filmMaker: 60, expert1: 75, expert2: 40 };
+      change(find(m[1]), { pictureMode: body.mode, brightness: levels[body.mode] });
       return { ok: true };
     }],
     ['POST', /^\/tvs\/([\w-]+)\/power$/, function (m, body) {

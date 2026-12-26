@@ -211,7 +211,7 @@
 .rail-swap {
   position: absolute; left: 0; top: calc(50% + var(--rail-h) / 2 - 40px); z-index: 2; width: var(--rail, 56px); height: 40px; border-radius: 16px;
   align-items: center; justify-content: center; gap: 4px; font-size: 10px; text-transform: uppercase; color: var(--ink);
-  background: var(--glass-1); border: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--body) 88%, transparent); border: 1px solid var(--hair);
 }
 .rail-swap svg { width: 14px; height: 14px; } .rail-swap .to-bright { width: 18px; height: 18px; }
 .rail-swap.pressed { background: var(--glass-2); transform: scale(.94); }

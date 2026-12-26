@@ -1,18 +1,32 @@
-// Screen brightness, for TVs that report it (capabilities.brightness): a panel
-// that opens from the remote's top bar in every mode, and the channel control,
-// which one tap turns into a brightness control and back.
+// The picture, for TVs that tell: a panel that opens from the remote's top bar
+// in every mode, with the picture modes the TV offers now (state.pictureModes)
+// and the brightness (capabilities.brightness); and the channel control, which
+// one tap turns into a brightness control and back.
 import { feedback, haptic, prefs, savePrefs } from './feel.js';
 import { createLevel, edgeSlider } from './levels.js';
 
 const STEP = 5;
 const PRESETS = [['Night', 20], ['Day', 60], ['Max', 100]];
 
-export function createBrightness({ api, note, getTv, openSheet }) {
+// The TV's ids, without the "hdr" or "dolbyHdr" that its HDR modes start with.
+const MODES = {
+  personalized: 'Personalized', vivid: 'Vivid', normal: 'Standard', standard: 'Standard', eco: 'Eco',
+  cinema: 'Cinema', cinemaBright: 'Cinema Home', sports: 'Sports', game: 'Game Optimizer', filmMaker: 'Filmmaker',
+  expert1: 'Expert Bright', expert2: 'Expert Dark', photo: 'Photo', creator: 'Creator',
+};
+function describe(mode) {
+  const [, kind, rest] = /^(dolbyHdr|technicolorHdr|hdr)([A-Z].*)$/.exec(mode) ?? [null, '', mode];
+  const id = kind ? rest[0].toLowerCase() + rest.slice(1) : rest;
+  return { name: MODES[id] ?? id, range: { hdr: 'HDR', dolbyHdr: 'Dolby Vision', technicolorHdr: 'Technicolor HDR' }[kind] ?? '' };
+}
+
+export function createPicture({ api, note, getTv, openSheet }) {
   const $ = (s) => document.querySelector(s);
-  const sheet = $('#brightSheet');
+  const sheet = $('#pictureSheet');
   sheet.innerHTML = `<div class="sheet-grip"></div>
-    <h3>Brightness</h3>
-    <p class="sub" id="brightTv"></p>
+    <h3>Picture</h3>
+    <p class="sub" id="pictureSub"></p>
+    <div class="picture-modes" id="pictureModes" role="group" aria-label="Picture mode"></div>
     <div class="bright-row">
       <input type="range" id="brightRange" min="0" max="100" aria-label="Brightness">
       <input type="number" id="brightNum" class="mono" min="0" max="100" inputmode="numeric" enterkeyhint="done" aria-label="Brightness, 0 to 100">
@@ -25,6 +39,7 @@ export function createBrightness({ api, note, getTv, openSheet }) {
   const level = createLevel({ api, note, getTv, field: 'brightness', settle: 800, draw });
   const can = (t) => Boolean(t?.capabilities?.brightness && t.state?.brightness != null);
   const onRail = (t) => can(t) && Boolean(prefs.brightRail?.[t.id]);
+  const modesOf = (t) => t?.state?.pictureModes ?? [];
   const step = (up, { repeat } = {}) => {
     feedback(repeat ? 'tick' : 'key');
     level.set((level.of(getTv()) ?? 0) + (up ? STEP : -STEP));
@@ -35,6 +50,8 @@ export function createBrightness({ api, note, getTv, openSheet }) {
     const v = level.of(t) ?? 0;
     const remote = $('#remote');
     remote.classList.toggle('can-bright', can(t));
+    remote.classList.toggle('can-picture', can(t) || modesOf(t).length > 0);
+    sheet.classList.toggle('no-bright', !can(t));
     remote.classList.toggle('bright-rail', onRail(t));
     for (const el of document.querySelectorAll('[data-action="rail"]')) {
       el.disabled = !can(t);
@@ -43,11 +60,31 @@ export function createBrightness({ api, note, getTv, openSheet }) {
     }
     slider.draw(t);
     $('#brightVal').textContent = v;
-    $('#brightTv').textContent = t.name;
+    $('#pictureSub').textContent = [t.name, describe(t.state?.pictureMode ?? '').range].filter(Boolean).join(' · ');
+    drawModes(t);
     range.value = v;
     range.style.setProperty('--level', `${v}%`);
     if (document.activeElement !== num) num.value = v;
     for (const b of sheet.querySelectorAll('[data-bright]')) b.classList.toggle('active', Number(b.dataset.bright) === v);
+  }
+
+  let drawn = '';
+  function drawModes(t) {
+    const modes = modesOf(t);
+    if (drawn !== modes.join()) {
+      drawn = modes.join();
+      $('#pictureModes').replaceChildren(...modes.map((id) => {
+        const b = document.createElement('button');
+        Object.assign(b, { type: 'button', className: 'chip big', textContent: describe(id).name });
+        Object.assign(b.dataset, { press: 'up', picture: id });
+        return b;
+      }));
+    }
+    for (const b of $('#pictureModes').children) {
+      const on = b.dataset.picture === t.state.pictureMode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on);
+    }
   }
 
   const setOnce = (v) => {
@@ -74,7 +111,22 @@ export function createBrightness({ api, note, getTv, openSheet }) {
     draw,
     open() {
       haptic('tap');
-      openSheet('#brightSheet');
+      openSheet('#pictureSheet');
+    },
+    setMode(mode) {
+      const t = getTv();
+      const was = t.state.pictureMode;
+      if (mode === was) return;
+      feedback('success');
+      t.state.pictureMode = mode; // until the TV confirms
+      draw(t);
+      api('POST', `/tvs/${t.id}/picture-mode`, { mode }).catch((err) => {
+        note(err.message, true);
+        const now = getTv();
+        if (now?.id !== t.id || now.state.pictureMode !== mode) return;
+        now.state.pictureMode = was;
+        draw(now);
+      });
     },
     // The channel control becomes a brightness control, or goes back; kept per TV.
     toggleRail() {

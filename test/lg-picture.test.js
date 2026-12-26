@@ -1,26 +1,33 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { WebSocketServer } from 'ws';
-import { LgDriver } from '../src/drivers/lg.js';
+import { LgDriver, offeredModes } from '../src/drivers/lg.js';
 
 const SETTINGS = 'ssap://settings/getSystemSettings';
+const SDR = ['vivid', 'normal', 'cinema', 'game'];
+const HDR = ['hdrVivid', 'hdrCinema', 'hdrGame'];
+const describe = (visible) => [...SDR, ...HDR].map((value) => ({ value, visible: visible.includes(value) }));
 
 // A pretend webOS TV: closing an alert runs its onclose, like the real one.
-async function fakeTv({ backlight }) {
+async function fakeTv({ backlight, pictureMode = 'game' }) {
   const server = new WebSocketServer({ port: 0 });
   await new Promise((r) => server.once('listening', r));
-  const tv = { backlight, set: [], open: new Map(), overlapped: false };
+  const tv = { backlight, pictureMode, visible: SDR, set: [], open: new Map(), overlapped: false };
   server.on('connection', (ws) => {
-    let watch = null;
+    const watch = {};
+    tv.push = (key, v) => watch[key]?.(v);
     ws.on('message', (raw) => {
       const { id, type, uri, payload } = JSON.parse(raw.toString());
       const reply = (body, kind = 'response') => ws.send(JSON.stringify({ type: kind, id, payload: { returnValue: true, ...body } }));
       if (type === 'register') return reply({ 'client-key': 'k' }, 'registered');
       if (uri === SETTINGS && payload.category === 'picture') {
         if (tv.backlight == null) return ws.send(JSON.stringify({ type: 'error', id, error: '500 Application error', payload: {} }));
-        watch = (v) => reply({ settings: { backlight: v } });
-        return watch(tv.backlight);
+        const [key] = payload.keys;
+        const say = (v) => reply({ settings: { [key]: v } });
+        if (type === 'subscribe') watch[key] = say;
+        return say(tv[key]);
       }
+      if (uri.endsWith('/getSystemSettingDesc')) return reply({ results: [{ values: { arrayExt: describe(tv.visible) } }] });
       if (uri.endsWith('/createAlert')) {
         if (tv.open.size) tv.overlapped = true;
         const alertId = `a${tv.set.length}`;
@@ -35,9 +42,12 @@ async function fakeTv({ backlight }) {
         const { onclose } = tv.open.get(payload.alertId);
         tv.open.delete(payload.alertId);
         assert.equal(onclose.uri, 'luna://com.webos.settingsservice/setSystemSettings');
-        tv.set.push(onclose.params.settings.backlight);
+        const [[key, v]] = Object.entries(onclose.params.settings);
+        tv.set.push(v);
         reply({});
-        return watch?.(onclose.params.settings.backlight);
+        if (v === tv.ignores) return;
+        tv[key] = v;
+        return watch[key]?.(v);
       }
       reply({});
     });
@@ -96,6 +106,41 @@ test('an alert left open by a lost connection is closed on the next one', () =>
     assert.equal(tv.open.size, 0);
     assert.deepEqual(tv.set, ['30']);
   }));
+
+test('the picture mode: what the TV offers, changed from here or by the TV itself', () =>
+  withDriver({ backlight: '60' }, async (driver, tv) => {
+    await until(() => driver.state.pictureModes);
+    assert.equal(driver.state.pictureMode, 'game');
+    assert.deepEqual(driver.state.pictureModes, SDR);
+    await assert.rejects(driver.setPictureMode('hdrCinema'), (e) => e.status === 400);
+    await driver.setPictureMode('cinema');
+    await until(() => driver.state.pictureMode === 'cinema');
+
+    tv.visible = HDR; // an HDR film starts
+    tv.pictureMode = 'hdrCinema';
+    tv.push('pictureMode', 'hdrCinema');
+    await until(() => driver.state.pictureModes.includes('hdrVivid'));
+    assert.equal(driver.state.pictureMode, 'hdrCinema');
+    assert.deepEqual(driver.state.pictureModes, HDR);
+    await driver.setPictureMode('hdrVivid');
+    assert.deepEqual(tv.set, ['cinema', 'hdrVivid']);
+    tv.ignores = 'hdrGame';
+    await assert.rejects(driver.setPictureMode('hdrGame'), (e) => e.status === 502);
+    assert.equal(driver.state.pictureMode, 'hdrVivid');
+  }));
+
+test('a mode and a level asked together: the mode goes first', () =>
+  withDriver({ backlight: '60' }, async (driver, tv) => {
+    await until(() => driver.state.pictureModes);
+    await Promise.all([driver.setBrightness(50), driver.setBrightness(40), driver.setPictureMode('vivid')]);
+    assert.deepEqual(tv.set, ['50', 'vivid', '40']);
+  }));
+
+test('no mode of the current kind marked visible: every one of that kind', () => {
+  assert.deepEqual(offeredModes(describe(SDR), 'hdrGame'), HDR);
+  assert.deepEqual(offeredModes(describe(HDR), 'game'), SDR);
+  assert.deepEqual(offeredModes(describe(SDR), 'game'), SDR);
+});
 
 test('a TV that won’t say its brightness gets no slider', () =>
   withDriver({ backlight: null }, async (driver) => {
