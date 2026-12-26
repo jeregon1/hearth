@@ -27,6 +27,8 @@ const SSAP = {
   turnOff: 'ssap://system/turnOff',
   screenOn: 'ssap://com.webos.service.tvpower/power/turnOnScreen',
   toast: 'ssap://system.notifications/createToast',
+  alert: 'ssap://system.notifications/createAlert',
+  closeAlert: 'ssap://system.notifications/closeAlert',
   systemInfo: 'ssap://system/getSystemInfo',
   network: 'ssap://com.webos.service.connectionmanager/getinfo',
   pointer: 'ssap://com.webos.service.networkinput/getPointerInputSocket',
@@ -35,6 +37,9 @@ const SSAP = {
   deleteText: 'ssap://com.webos.service.ime/deleteCharacters',
   enter: 'ssap://com.webos.service.ime/sendEnterKey',
 };
+
+// The TV's own service, which only the TV itself may call (see setBrightness).
+const LUNA_SET_SETTINGS = 'luna://com.webos.settingsservice/setSystemSettings';
 
 const PAIR_TIMEOUT = 60_000;
 const PIN_TIMEOUT = 120_000;
@@ -379,6 +384,7 @@ export class LgDriver extends Driver {
     this.emit('connect');
     if (!client || this.#client !== client) return;
     this.#ensureWakeOnLan(client).catch(() => {});
+    this.#closeAlert().catch(() => {});
     client.subscribe(SSAP.volume, (err, res) => {
       if (err || !res) return;
       const v = res.volumeStatus ?? res;
@@ -394,6 +400,13 @@ export class LgDriver extends Driver {
     client.subscribe(SSAP.media, (err, res) => {
       if (err || !res) return;
       this.setState({ media: this.state.power === 'on' ? parseLgMedia(res) : null });
+    });
+    // "OLED light" / "backlight" in the TV's menus. A set that won't say has no slider.
+    client.subscribe(SSAP.getSettings, { category: 'picture', keys: ['backlight'] }, (err, res) => {
+      const level = Number.parseInt(res?.settings?.backlight, 10);
+      if (err || !Number.isFinite(level)) return;
+      this.capabilities = { ...this.capabilities, brightness: true };
+      this.setState({ brightness: level });
     });
     client.subscribePowerState((err, res) => {
       if (err || !res) return;
@@ -498,6 +511,41 @@ export class LgDriver extends Driver {
 
   async setVolume(level) {
     await this.#request(SSAP.setVolume, { volume: Math.max(0, Math.min(100, Math.round(level))) });
+  }
+
+  // webOS answers 401 when an app writes picture settings, but a TV runs an
+  // alert's onclose itself, with its own rights: open a blank alert and close it.
+  // One at a time, and only the newest level, so a slide can't land out of order.
+  #brightness = null;
+  #brightnessRun = null;
+  #openAlert = null; // one whose close failed: it would stay over the picture
+  setBrightness(level) {
+    this.#brightness = Math.max(0, Math.min(100, Math.round(level)));
+    this.#brightnessRun ??= this.#sendBrightness().finally(() => (this.#brightnessRun = null));
+    return this.#brightnessRun;
+  }
+
+  async #sendBrightness() {
+    while (this.#brightness != null) {
+      if (this.#openAlert) await this.#closeAlert().catch(() => {}); // someone may have dismissed it
+      const params = { category: 'picture', settings: { backlight: String(this.#brightness) } };
+      this.#brightness = null;
+      const run = { uri: LUNA_SET_SETTINGS, params };
+      const { alertId } = await this.#request(SSAP.alert, {
+        message: ' ',
+        buttons: [{ label: '', onClick: LUNA_SET_SETTINGS, params }],
+        onclose: run,
+        onfail: run,
+      });
+      this.#openAlert = alertId;
+      await this.#closeAlert();
+    }
+  }
+
+  async #closeAlert() {
+    if (!this.#openAlert) return;
+    await this.#request(SSAP.closeAlert, { alertId: this.#openAlert });
+    this.#openAlert = null;
   }
 
   async apps() {

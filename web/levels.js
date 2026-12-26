@@ -12,6 +12,7 @@ const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
 export function createLevel({ api, note, getTv, field, settle = 0, draw, rest = () => {} }) {
   let mine = null; // { id, level } from the first touch until the TV has caught up
   let lastSent = null;
+  let confirmed = null; // what the TV had, or last accepted
   let sendTimer = null;
   let dropTimer = 0;
   let restTimer = 0;
@@ -23,7 +24,16 @@ export function createLevel({ api, note, getTv, field, settle = 0, draw, rest = 
     if (!now && sendTimer) return;
     const { id, level } = mine;
     lastSent = level;
-    api('POST', `/tvs/${id}/${field}`, { level }).catch((err) => note(err.message, true));
+    api('POST', `/tvs/${id}/${field}`, { level }).then(
+      () => (confirmed = level),
+      (err) => {
+        note(err.message, true);
+        const t = getTv();
+        if (t?.id !== id || of(t) !== level) return; // a newer level is on its way
+        t.state[field] = confirmed;
+        drop();
+      },
+    );
     clearTimeout(restTimer);
     restTimer = setTimeout(() => !mine && rest(level), 700);
     if (!now) sendTimer = setTimeout(() => {
@@ -42,6 +52,7 @@ export function createLevel({ api, note, getTv, field, settle = 0, draw, rest = 
     grab() {
       clearTimeout(dropTimer);
       if (mine?.id !== getTv()?.id) mine = null;
+      if (!mine) confirmed = getTv()?.state?.[field] ?? null;
       lastSent = null; // the TV may have moved since the last change
     },
     set(to) {

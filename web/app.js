@@ -26,6 +26,7 @@ import { createDoctor } from './doctor.js'; // doctor
 import { createLink } from './link.js';
 import { createWake } from './wake.js';
 import { createShare, inviteIn } from './share.js';
+import { createBrightness } from './brightness.js';
 import { createLevel, edgeSlider } from './levels.js';
 import { activityBadge, activityOf, createModes, housePalette, paletteFor, renderRightNow } from './modes.js';
 
@@ -92,7 +93,7 @@ async function api(method, path, body) {
   }
   // Never hang: pairing, launches that wake TVs, the doctor and AI notes can
   // legitimately take a while; everything else answers in seconds.
-  const slow = /\/(pair|launch|doctor|insights|scan|bulk|power|key|volume|input|wake-test|guide|draft|try)$|^\/handoff\/|^\/ai\/|^\/tvs$|\/run$/.test(path); // keys may wake the TV first
+  const slow = /\/(pair|launch|doctor|insights|scan|bulk|power|key|volume|brightness|input|wake-test|guide|draft|try)$|^\/handoff\/|^\/ai\/|^\/tvs$|\/run$/.test(path); // keys may wake the TV first
   init.signal = AbortSignal.timeout?.(slow ? 90_000 : 15_000);
   let res;
   try {
@@ -382,6 +383,7 @@ function renderRemote() {
   launcher.renderPanel(t);
   renderLcd(t);
   renderAurora(t);
+  brightness.draw(t);
   modes?.update(t); // modes.js: activity chip + auto Trackpad/Gamepad
 }
 
@@ -601,6 +603,8 @@ function renderVolSlider(t) {
   const muted = t.state?.muted && !volume.changing(t);
   volSlider.draw(t, muted ? 'mute' : volume.of(t) == null ? 'vol' : null);
 }
+
+const brightness = createBrightness({ api, note, getTv, openSheet });
 
 // Sheets over the orb get a segmented bar + a scrim to tap away.
 function setupSheets() {
@@ -1167,6 +1171,7 @@ function onPress(el, info) {
   if (d.ed !== undefined || d.scene || d.sceneNew) return scenes.handle(el, info);
   if (d.launch || d.launchAll || d.launchMode || d.wakeToggle !== undefined) return launcher.handle(el, info);
   if (d.key) return sendKey(d.key, { ...(info.long ? { hold: info.held } : {}), repeat: info.repeat });
+  if (d.bright) return brightness.press(d.bright, info);
   if (d.quick) {
     const t = tvs.get(d.quick);
     return power(t.id, !isOn(t));
@@ -1272,6 +1277,10 @@ function onPress(el, info) {
     case 'tv-health-now':
       haptic('tap');
       return health.openTv(current);
+    case 'brightness':
+      return brightness.open();
+    case 'rail':
+      return brightness.toggleRail();
     case 'edit':
       haptic('tap');
       return openEdit();

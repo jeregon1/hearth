@@ -45,6 +45,7 @@ export class Driver extends EventEmitter {
   }
   async powerOff() { throw unsupported('Turning off'); }
   async setVolume(_level) { throw unsupported('Setting the volume level'); }
+  async setBrightness(_level) { throw unsupported('Setting the brightness'); }
   async apps() { return []; }
   async launch(_appId) { throw unsupported('Launching apps'); }
   async inputs() { return []; }
