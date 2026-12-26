@@ -36,3 +36,26 @@ test('a TV that ignores toasts with an icon gets the words alone, and no icon ag
     await new Promise((r) => server.close(r));
   }
 });
+
+test('a slow connection is not silence: a TV that takes icons gets the message once', async () => {
+  const server = new WebSocketServer({ port: 0 });
+  await new Promise((r) => server.once('listening', r));
+  const toasts = [];
+  server.on('connection', (ws) => ws.on('message', (raw) => {
+    const msg = JSON.parse(raw.toString());
+    if (msg.uri?.endsWith('createToast')) toasts.push(Boolean(msg.payload.iconData));
+    const answer = () => ws.send(JSON.stringify({ type: msg.type === 'register' ? 'registered' : 'response', id: msg.id, payload: { returnValue: true, 'client-key': 'k', state: 'Active' } }));
+    if (msg.type === 'register') setTimeout(answer, 1000);
+    else answer();
+  }));
+  const driver = new LgDriver({ id: 'lg-s', brand: 'lg', name: 'Den', ip: '127.0.0.1', macs: [], credentials: { clientKey: 'k' } }, { url: `ws://127.0.0.1:${server.address().port}` });
+  driver.start();
+  try {
+    await driver.toast('Dinner');
+    assert.deepEqual(toasts, [true]);
+  } finally {
+    await driver.stop();
+    for (const ws of server.clients) ws.terminate();
+    await new Promise((r) => server.close(r));
+  }
+});

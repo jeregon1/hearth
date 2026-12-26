@@ -543,6 +543,7 @@ export class LgDriver extends Driver {
     const text = tvText(message);
     if (!text) throw badRequest('Type a message with some words in it');
     if (this.#iconToasts) {
+      await this.#ready(); // connecting doesn't count as silence
       const answered = this.#request(SSAP.toast, { message: text, iconData: TOAST_ICON, iconExtension: 'png' }).then(() => true);
       if (await Promise.race([answered, sleep(700, false)])) return;
     }
