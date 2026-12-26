@@ -219,7 +219,7 @@ The app only ever shows what the TV last said; nothing optimistic sticks.
 - `note(message, kind)` in app.js: kind `true`/'error', 'success', 'wake' or info. It's a `popover="manual"` (top layer, so it shows over open `<dialog>` sheets), never blank (`plain()` in web/quips.js turns empty/"undefined" into a friendly line), 1.6-3 s by length (errors 3.6 s). The same line again doesn't restart it; a finger on it pauses it; tap or flick up/sideways dismisses (pointer capture, so the flick works off the pill). pull.js ignores `.note`.
 - web/quips.js: a few lines per moment (tvOff, waking, allOff, sent, launch, launchAll, scene, oops), picked at random. Keep them short and warm; no others' IP.
 - web/eggs.js: 8 eggs (konami on the D-pad → 8-bit, 7 taps on the masthead flame, off-and-on 3× in 20 s, volume 11, Say "hello there", all off after midnight, 1,000 presses, Halloween/Christmas/New Year). Found ones live in localStorage `hearth.eggs`; analytics `easter_egg`. Never sends anything to a TV by itself.
-- LG on-screen messages go through `tvText()` (src/drivers/lg.js): webOS's toast font has no emoji, so they're stripped, quotes made plain, and Hearth's flame (src/toast-icon.js, 64 px PNG) is the icon.
+- LG on-screen messages go through `tvText()` (src/drivers/lg.js): webOS's toast font has no emoji, so they're stripped, quotes made plain, and Hearth's flame (src/toast-icon.js, 64 px PNG) is the icon on TVs that take one.
 
 ## What's new (update notes)
 
@@ -383,6 +383,7 @@ The app only ever shows what the TV last said; nothing optimistic sticks.
 | An absolutely positioned `.sr-only` element at the end of `<body>` made the page 17 px taller than the body, and the html background showed as a strip under the dock | `.sr-only` is pinned `top: 0; left: 0`; `body` is `display: flow-root` and its gradient doesn't repeat. |
 | iPhone Duo's outer (closed) screen keeps the camera, status bar and Dynamic Island in a column down the right edge (seen 2026-11-10 on the Xcode 27.2 Duo simulator); the top inset is small | Everything edge-anchored uses the side insets too: `--safe-l/-r`, the page gutters `--gut-l/-r`, `--cx` to centre fixed bars in the safe area, `--safe-w`; sheets get `inset-inline`. JS that places things (tour) reads `safeInsets()` from web/feel.js (a probe; `env()` inside a custom property doesn't resolve the same everywhere). Safari keeps its own chrome out of that column, so test in the app or a standalone page, not a Safari tab. |
 | macOS Local Network privacy can silently block multicast for Terminal/Node | If a scan finds nothing on a Mac, check System Settings → Privacy & Security → Local Network. |
+| webOS 26 never answers a `createToast` that has `iconData`, whatever its size; the same words alone show at once (OLED55B6ELC, 2026-12-26) | `LgDriver.toast()` waits 2 s for an answer, sends the words alone, and remembers it. |
 
 ## Definition of done
 
