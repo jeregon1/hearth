@@ -544,7 +544,7 @@ export class LgDriver extends Driver {
     if (!text) throw badRequest('Type a message with some words in it');
     if (this.#iconToasts) {
       const answered = this.#request(SSAP.toast, { message: text, iconData: TOAST_ICON, iconExtension: 'png' }).then(() => true);
-      if (await Promise.race([answered, sleep(2000, false)])) return;
+      if (await Promise.race([answered, sleep(700, false)])) return;
     }
     await this.#request(SSAP.toast, { message: text });
     this.#iconToasts = false;

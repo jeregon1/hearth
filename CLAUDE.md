@@ -383,7 +383,7 @@ The app only ever shows what the TV last said; nothing optimistic sticks.
 | An absolutely positioned `.sr-only` element at the end of `<body>` made the page 17 px taller than the body, and the html background showed as a strip under the dock | `.sr-only` is pinned `top: 0; left: 0`; `body` is `display: flow-root` and its gradient doesn't repeat. |
 | iPhone Duo's outer (closed) screen keeps the camera, status bar and Dynamic Island in a column down the right edge (seen 2026-11-10 on the Xcode 27.2 Duo simulator); the top inset is small | Everything edge-anchored uses the side insets too: `--safe-l/-r`, the page gutters `--gut-l/-r`, `--cx` to centre fixed bars in the safe area, `--safe-w`; sheets get `inset-inline`. JS that places things (tour) reads `safeInsets()` from web/feel.js (a probe; `env()` inside a custom property doesn't resolve the same everywhere). Safari keeps its own chrome out of that column, so test in the app or a standalone page, not a Safari tab. |
 | macOS Local Network privacy can silently block multicast for Terminal/Node | If a scan finds nothing on a Mac, check System Settings → Privacy & Security → Local Network. |
-| webOS 26 never answers a `createToast` that has `iconData`, whatever its size; the same words alone show at once (OLED55B6ELC, 2026-12-26) | `LgDriver.toast()` waits 2 s for an answer, sends the words alone, and remembers it. |
+| webOS 26 never answers a `createToast` that has `iconData`, whatever its size; the same words alone show at once (OLED55B6ELC, 2026-12-26) | `LgDriver.toast()` waits 0.7 s for an answer (a plain toast took under 0.1 s), sends the words alone, and remembers it until the hub restarts. |
 
 ## Definition of done
 
