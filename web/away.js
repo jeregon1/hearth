@@ -75,7 +75,7 @@ export function createAway({ isDemo = false } = {}) {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     misses = 0;
-    schedule(0);
+    schedule(away ? 0 : 3000); // a phone waking up needs a moment to rejoin the Wi-Fi
   });
   addEventListener('offline', () => schedule(300));
   addEventListener('online', () => {
