@@ -344,8 +344,7 @@ html.scrolled .masthead {
   background: var(--key); color: var(--key-ink); box-shadow: 0 3px 0 var(--key-edge), inset 0 1px 0 #ffffff14;
 }
 .rocker button { font-size: 28px; transition: transform .07s, color .1s, background .1s; }
-.rocker.ch svg { rotate: 90deg; }
-.rocker.ch button:first-child svg { rotate: -90deg; }
+.rocker [data-key="chup"] svg { rotate: -90deg; } .rocker [data-key="chdown"] svg { rotate: 90deg; }
 .rocker button.pressed { background: #ffffff0d; }
 .rocker span { text-align: center; font-size: 9px; text-transform: uppercase; opacity: .5; }
 .middle { display: grid; justify-items: center; gap: 10px; }
