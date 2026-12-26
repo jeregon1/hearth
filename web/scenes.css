@@ -39,6 +39,7 @@ body.selecting .colophon { padding-bottom: 300px; }
   background: #ffffff12; color: inherit; font-size: 20px; transition: transform .1s, background .15s, opacity .2s;
 }
 .bulk-act small { font-size: 10.5px; font-weight: 600; opacity: .8; }
+.bulk-act svg { font-size: 20px; }
 .bulk-act.pressed { transform: scale(.94); background: #ffffff22; }
 .bulk-act:disabled { opacity: .35; }
 .bulk-act.danger { color: #ff8a7a; }
