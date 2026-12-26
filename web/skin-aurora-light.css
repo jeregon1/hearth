@@ -45,7 +45,7 @@
 }
 
 /* Glass */
-[data-skin="aurora"][data-mode="light"] :is(.icon-btn, .unit, .chip, .pick button, .rooms button, .checklist li, .toggle, .skin-card, .say input, .fields input, .switch, .orb-key, .slider, .rocker-ch, .rail-swap, .dock-item) {
+[data-skin="aurora"][data-mode="light"] :is(.icon-btn, .unit, .chip, .pick button, .rooms button, .checklist li, .toggle, .skin-card, .say input, .fields input, .fields select, .switch, .orb-key, .slider, .rocker-ch, .rail-swap, .dock-item) {
   box-shadow: 0 1px 0 #fff inset, 0 10px 24px -16px #6b4a2a40;
 }
 [data-skin="aurora"][data-mode="light"] .cta { box-shadow: 0 0 0 1px #ffffff55 inset, 0 12px 30px -10px #f25a1daa; color: #fff; }

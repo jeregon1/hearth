@@ -204,7 +204,7 @@
     } else if (name === 'home' && t.brand === 'appletv') {
       change(t, { app: null, appTitle: null, nowPlaying: null, playing: null, media: null });
     } else if (name === 'home' && t.brand === 'lg') {
-      change(t, { app: 'com.webos.app.home', media: null });
+      change(t, { app: t.homeApp || 'com.webos.app.home', appTitle: null, media: null });
     } else if (name === 'source' && t.brand !== 'samsung') {
       throw new Error('The "source" button isn\'t supported on this TV');
     }
@@ -598,6 +598,7 @@
       if (body.name && body.name.trim()) t.name = body.name.trim();
       if (body.room != null) t.room = String(body.room).trim();
       if (body.wakeVia !== undefined) t.wakeVia = body.wakeVia || null;
+      if (body.homeApp !== undefined) t.homeApp = body.homeApp || null;
       emit('tv', t);
       return t;
     }],

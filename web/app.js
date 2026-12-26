@@ -834,7 +834,30 @@ function openEdit(id = current) {
   doctor.renderCodes($('#codesBox'), t); // doctor
   renderWakeRow(t);
   picture.renderSetting(t);
+  renderHomeApp(t);
   openSheet('#editSheet');
+}
+
+// TV settings, LG only: what Home on this remote opens. The saved choice stays
+// listed even when the TV can't be asked for its apps.
+function renderHomeApp(t) {
+  $('#homeAppRow').hidden = t.brand !== 'lg';
+  if (t.brand !== 'lg') return;
+  const select = $('#editHomeApp');
+  const fill = (apps, chosen) => {
+    const list = [...apps].sort((a, b) => a.title.localeCompare(b.title));
+    if (chosen && !list.some((a) => a.id === chosen)) list.push({ id: chosen, title: chosen });
+    select.replaceChildren(new Option('LG Home', ''), ...list.map((a) => new Option(a.title, a.id)));
+    select.value = chosen;
+  };
+  fill(appCache.get(t.id) ?? [], t.homeApp ?? '');
+  if (!t.state?.online || !t.paired) return;
+  api('GET', `/tvs/${t.id}/apps`)
+    .then((apps) => {
+      appCache.set(t.id, apps);
+      if (editing === t.id) fill(apps, select.value);
+    })
+    .catch(() => {});
 }
 
 // TV settings: one row that says how this TV turns on, and opens the coach.
@@ -1409,7 +1432,11 @@ function wire() {
   $('#editForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      const tv = await api('PATCH', `/tvs/${editing}`, { name: $('#editName').value, room: $('#editRoom').value });
+      const tv = await api('PATCH', `/tvs/${editing}`, {
+        name: $('#editName').value,
+        room: $('#editRoom').value,
+        ...($('#homeAppRow').hidden ? {} : { homeApp: $('#editHomeApp').value }),
+      });
       tvs.set(tv.id, tv);
       feedback('success');
       $('#editSheet').close();

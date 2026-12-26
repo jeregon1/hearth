@@ -519,6 +519,15 @@ export class LgDriver extends Driver {
   async key(name) {
     const code = keyCode('lg', name);
     if (!code) throw unsupported(`The "${name}" button`);
+    // A launcher installed on the TV: its own helper only sees the physical remote's Home.
+    if (name === 'home' && this.tv.homeApp) {
+      try {
+        await this.#request(SSAP.launch, { id: this.tv.homeApp });
+        return;
+      } catch (err) {
+        if (err.code !== 'ESSAP') throw err; // ESSAP: the TV said no (the app is gone)
+      }
+    }
     await this.#button(code);
   }
 

@@ -45,6 +45,7 @@ TVs that are fully off aren't on the network, so Hearth wakes them with Wake-on-
 - **Every press clicks back** with a short buzz and an optional sound. On iPhone (iOS 18+) the buzz lands as your finger lifts, because Safari only allows it then; Android buzzes on touch and through holds.
 - **Hold to repeat:** volume, channel and the D-pad speed up the longer you hold.
 - **Picture** on LG TVs: a button at the top opens a panel in every mode, with the picture modes the TV offers for what's on (HDR and Dolby Vision have their own) and its brightness (slide, type a number, or tap Night, Day or Max). If you change the brightness often, turn on *Brightness on the remote* in the TV's settings: a ⇄ on the channel control swaps the two.
+- **Home button opens…** on LG TVs, in the TV's settings: if you put your own launcher on the TV, pick it and every Home button in Hearth opens it, not LG's own home.
 - **Swipe the pad** like a trackpad to fly through rows of tiles.
 - **Long-press:** OK (a real press-and-hold on Samsung, Roku and Apple TV; holding Home on an Apple TV opens Control Center), a TV card for its settings, and power to turn off **every** TV.
 - **Three looks, light or dark:** *Aurora*, *Classic* (70s hi-fi) and *8-bit*, a pocket game console with a dot-matrix screen that tells you what the TV is doing. Aurora and Classic come in Light (the default), Dark, or Auto (follows the phone). Change it under ⚙.
