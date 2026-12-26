@@ -1,7 +1,7 @@
 // The picture, for TVs that tell: a panel that opens from the remote's top bar
 // in every mode, with the picture modes the TV offers now (state.pictureModes)
-// and the brightness (capabilities.brightness); and the channel control, which
-// one tap turns into a brightness control and back.
+// and the brightness (capabilities.brightness). And, where the TV's settings ask
+// for it, a switch that turns the channel control into a brightness one and back.
 import { feedback, haptic, prefs, savePrefs } from './feel.js';
 import { createLevel, edgeSlider } from './levels.js';
 
@@ -38,7 +38,8 @@ export function createPicture({ api, note, getTv, openSheet }) {
   // `settle`: the next step counts from here, and a level the TV reports late would undo the last one.
   const level = createLevel({ api, note, getTv, field: 'brightness', settle: 800, draw });
   const can = (t) => Boolean(t?.capabilities?.brightness && t.state?.brightness != null);
-  const onRail = (t) => can(t) && Boolean(prefs.brightRail?.[t.id]);
+  const swaps = (t) => can(t) && Boolean(prefs.brightSwitch?.[t.id]);
+  const onRail = (t) => swaps(t) && Boolean(prefs.brightRail?.[t.id]);
   const modesOf = (t) => t?.state?.pictureModes ?? [];
   const step = (up, { repeat } = {}) => {
     feedback(repeat ? 'tick' : 'key');
@@ -49,13 +50,13 @@ export function createPicture({ api, note, getTv, openSheet }) {
   function draw(t) {
     const v = level.of(t) ?? 0;
     const remote = $('#remote');
-    remote.classList.toggle('can-bright', can(t));
+    remote.classList.toggle('bright-switch', swaps(t));
     remote.classList.toggle('can-picture', can(t) || modesOf(t).length > 0);
     sheet.classList.toggle('no-bright', !can(t));
     remote.classList.toggle('bright-rail', onRail(t));
     for (const el of document.querySelectorAll('[data-action="rail"]')) {
-      el.disabled = !can(t);
-      if (can(t)) el.setAttribute('aria-label', onRail(t) ? 'Switch to channels' : 'Switch to brightness');
+      el.disabled = !swaps(t);
+      if (swaps(t)) el.setAttribute('aria-label', onRail(t) ? 'Switch to channels' : 'Switch to brightness');
       else el.removeAttribute('aria-label');
     }
     slider.draw(t);
@@ -106,9 +107,22 @@ export function createPicture({ api, note, getTv, openSheet }) {
     num.value = level.of(getTv()) ?? 0; // left empty, or over 100
   });
 
+  // "Brightness on the remote", in the settings of the TV with this id. Kept on this phone.
+  let editing = null;
+  $('#brightSwitch').addEventListener('change', (e) => {
+    savePrefs({ brightSwitch: { ...prefs.brightSwitch, [editing]: e.target.checked } });
+    haptic('tap');
+    if (getTv()) draw(getTv());
+  });
+
   let releaseTimer = 0;
   return {
     draw,
+    renderSetting(t) {
+      editing = t.id;
+      $('#brightSwitchRow').hidden = !can(t);
+      $('#brightSwitch').checked = Boolean(prefs.brightSwitch?.[t.id]);
+    },
     open() {
       haptic('tap');
       openSheet('#pictureSheet');

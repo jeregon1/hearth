@@ -833,6 +833,7 @@ function openEdit(id = current) {
   $('#editMeta').textContent = [brandName(t.brand), t.model, t.ip].filter(Boolean).join(' · ');
   doctor.renderCodes($('#codesBox'), t); // doctor
   renderWakeRow(t);
+  picture.renderSetting(t);
   openSheet('#editSheet');
 }
 

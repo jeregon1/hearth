@@ -108,7 +108,7 @@ web/launcher.js|.css   the app launcher: "Watch" strip on the house (hold = ever
 web/away.js|.css       away mode: SSE error → probes api/health; 3 misses → Light Racer in a frame (racer/?away=1);
                        postMessage {hearth:'home'|'back'|'retry'}; keepOffline() registers web/sw.js on secure origins
 web/levels.js          a level changed by hand (volume, brightness: throttled sends, holds the shown level) + the Aurora edge slider
-web/picture.js|.css    the Picture panel (every mode): the TV's picture modes + brightness; and the ⇄ switch: channel control ↔ brightness, per TV (prefs.brightRail)
+web/picture.js|.css    the Picture panel (every mode): the TV's picture modes + brightness; and the ⇄ switch, off by default: channel control ↔ brightness, per TV on this phone (prefs.brightSwitch, prefs.brightRail)
 web/playback.js        shared: state.media parsers (Roku media-player, LG media pipeline, Apple TV) + phaseOf()
                        (TV signal → this phone's last keys → time) → playback | browse | other
 web/stream.js|.css     the Stream Center ("Watch" mode): tap surface = play/pause, sides/swipes = skip, hold = scrub,
