@@ -216,6 +216,7 @@ const SLOP = 14;
 
 export function pressable(root, handler) {
   let active = null;
+  let pressed = null;
 
   const clear = () => {
     if (!active) return;
@@ -227,6 +228,7 @@ export function pressable(root, handler) {
 
   root.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('[data-press]');
+    pressed = el;
     if (!el || el.disabled || !root.contains(el) || e.button > 0) return;
     clear();
     const mode = el.dataset.press;
@@ -288,6 +290,13 @@ export function pressable(root, handler) {
   root.addEventListener('contextmenu', (e) => {
     if (e.target.closest('[data-press], .pad')) e.preventDefault();
   });
+  // Presses act before the browser sends the tap's click, which then lands on
+  // whatever just opened under the finger: a sheet's backdrop would close it.
+  root.addEventListener('click', (e) => {
+    if (!pressed || e.detail === 0 || pressed.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   // Keyboard users: Enter/Space on a focused button is a normal press.
   root.addEventListener('click', (e) => {
     const el = e.target.closest('[data-press]');
