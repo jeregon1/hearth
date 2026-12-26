@@ -217,6 +217,7 @@ const SLOP = 14;
 export function pressable(root, handler) {
   let active = null;
   let pressed = null;
+  let releasedAt = 0;
 
   const clear = () => {
     if (!active) return;
@@ -284,7 +285,10 @@ export function pressable(root, handler) {
     }
     clear();
   };
-  root.addEventListener('pointerup', (e) => release(e, false));
+  root.addEventListener('pointerup', (e) => {
+    releasedAt = performance.now(); // before the handler: the click waits for it
+    release(e, false);
+  });
   root.addEventListener('pointercancel', (e) => release(e, true));
   // Long presses must not open the browser's context menu or text selection.
   root.addEventListener('contextmenu', (e) => {
@@ -293,7 +297,8 @@ export function pressable(root, handler) {
   // Presses act before the browser sends the tap's click, which then lands on
   // whatever just opened under the finger: a sheet's backdrop would close it.
   root.addEventListener('click', (e) => {
-    if (!pressed || e.detail === 0 || pressed.contains(e.target)) return;
+    const late = performance.now() - releasedAt > 500;
+    if (!pressed || late || e.detail === 0 || pressed.contains(e.target)) return;
     e.preventDefault();
     e.stopPropagation();
   }, true);
