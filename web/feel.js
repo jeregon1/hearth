@@ -286,8 +286,8 @@ export function pressable(root, handler) {
     clear();
   };
   root.addEventListener('pointerup', (e) => {
-    releasedAt = performance.now(); // before the handler: the click waits for it
     release(e, false);
+    releasedAt = performance.now(); // after the handler: the click waits for it
   });
   root.addEventListener('pointercancel', (e) => release(e, true));
   // Long presses must not open the browser's context menu or text selection.
