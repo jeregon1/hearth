@@ -114,6 +114,7 @@
 .gp-main { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: 'dpad face' 'mid mid'; align-items: center; gap: 18px 8px; }
 .gp-dpad { grid-area: dpad; justify-self: center; display: grid; grid-template-columns: repeat(3, var(--gp, 58px)); grid-template-rows: repeat(3, var(--gp, 58px)); --gp: min(13.5vw, 62px); }
 .gp-dpad button, .gp-dpad .c { background: var(--key); color: var(--key-ink); font-size: 18px; }
+.gp-dpad .u svg { rotate: -90deg; } .gp-dpad .l svg { rotate: 180deg; } .gp-dpad .d svg { rotate: 90deg; }
 .gp-dpad .u { grid-area: 1 / 2; border-radius: 12px 12px 0 0; }
 .gp-dpad .l { grid-area: 2 / 1; border-radius: 12px 0 0 12px; }
 .gp-dpad .c { grid-area: 2 / 2; }

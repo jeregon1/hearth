@@ -79,6 +79,7 @@ button, .unit, .pad, .tab, .dock, .switcher { -webkit-user-select: none; user-se
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
 svg { width: 1em; height: 1em; }
+.ic { vertical-align: -.15em; }
 [hidden] { display: none !important; }
 /* Parts only the Aurora skin uses; the orb wrapper is invisible elsewhere. */
 .aurora-only, .orb-stage, .house-stage { display: none !important; }
@@ -343,6 +344,8 @@ html.scrolled .masthead {
   background: var(--key); color: var(--key-ink); box-shadow: 0 3px 0 var(--key-edge), inset 0 1px 0 #ffffff14;
 }
 .rocker button { font-size: 28px; transition: transform .07s, color .1s, background .1s; }
+.rocker.ch svg { rotate: 90deg; }
+.rocker.ch button:first-child svg { rotate: -90deg; }
 .rocker button.pressed { background: #ffffff0d; }
 .rocker span { text-align: center; font-size: 9px; text-transform: uppercase; opacity: .5; }
 .middle { display: grid; justify-items: center; gap: 10px; }
@@ -453,6 +456,7 @@ html.scrolled .masthead {
 .toggles { display: grid; gap: 8px; margin-top: 16px; }
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0 16px; border-radius: 18px; background: var(--body); border: 1px solid var(--body-edge); }
 .toggle span { display: grid; gap: 2px; text-align: left; }
+.toggle > span[aria-hidden] { flex: none; font-size: 22px; color: var(--ink-soft); }
 .toggle small { font-size: 10px; color: var(--ink-soft); text-transform: uppercase; }
 .toggle input { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; border-radius: 999px; background: var(--ink-faint); position: relative; cursor: pointer; transition: background .2s; flex: none; }
 .toggle input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px #0003; transition: transform .2s cubic-bezier(.2, .9, .2, 1.2); }
