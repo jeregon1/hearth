@@ -582,6 +582,22 @@ html.scrolled .masthead {
 .demo-bar b { color: var(--signal); font-weight: 600; }
 
 @media (min-width: 720px) { .hero { padding-top: 40px; } }
+/* Short phones: the pad takes what the tightened controls leave, so the
+   remote fits one screen. */
+@media (orientation: portrait) and (max-height: 819px) {
+  [data-skin="classic"] .mode-bar { margin-top: 6px; }
+  [data-skin="classic"] .panels { padding-top: 6px; padding-bottom: calc(var(--tabs-h) + 12px + var(--safe-b)); }
+  [data-skin="classic"] .device { gap: 6px; padding: 8px 12px 10px; --pad: clamp(120px, 100dvh - 462px, min(72vw, 38dvh, 300px)); }
+  [data-skin="classic"] .device-head { min-height: 44px; }
+  [data-skin="classic"] .power { width: 44px; height: 44px; }
+  [data-skin="classic"] .pad-hint { display: none; }
+  [data-skin="classic"] .nav-keys { margin-top: 0; }
+  [data-skin="classic"] .key { min-height: 44px; }
+  [data-skin="classic"] .key.flat { min-height: 40px; }
+  [data-skin="classic"] .key.round { width: 44px; min-height: 44px; }
+  [data-skin="classic"] .rocker { height: 96px; }
+  [data-skin="classic"] .meter { height: 40px; }
+}
 /* Phones on their side: pad left, everything else right. */
 @media (orientation: landscape) and (max-height: 520px) {
   #remote { max-width: 900px; }
