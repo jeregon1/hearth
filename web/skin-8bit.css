@@ -262,7 +262,7 @@
 [data-skin="8bit"] .demo-bar { font-size: 7px; }
 
 /* Short phones: a shallower screen and tighter rows, so the console fits. */
-@media (orientation: portrait) and (max-height: 819px) {
+@media (orientation: portrait) and (max-height: 939px) {
   [data-skin="8bit"] .mode-bar { margin-top: 6px; }
   [data-skin="8bit"] .panels { padding-top: 6px; padding-bottom: calc(var(--tabs-h) + 12px + var(--safe-b)); }
   [data-skin="8bit"] .device { padding: 8px 12px 14px; row-gap: 6px; --pad: clamp(120px, 100dvh - 552px, min(46vw, 26dvh, 190px)); }
