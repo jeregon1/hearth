@@ -21,6 +21,7 @@
   background: #000000a6; color: #fff; font-size: 12px; line-height: 1; white-space: nowrap;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 0 0 1px #ffffff22;
 }
+.act-badge i, .act-chip i { display: grid; }
 .act-badge i { font-style: normal; font-size: 14px; }
 .act-badge b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
 .act-badge small { opacity: .7; font-family: var(--mono); font-size: 10px; }
