@@ -9,7 +9,6 @@ import { feedback, haptic } from './feel.js';
 import { icon } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m12 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 function ago(t) {
   const s = Math.max(0, (Date.now() - t) / 1000);
@@ -51,7 +50,7 @@ export function createHousehold({ api, note, isDemo = false }) {
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-press="down" data-house="digit" data-d="${n}">${n}</button>`).join('')}
           <span></span>
           <button type="button" data-press="down" data-house="digit" data-d="0">0</button>
-          <button type="button" class="door-del" data-press="repeat" data-house="del" aria-label="Delete">${BACK_ICON}</button>
+          <button type="button" class="door-del" data-press="repeat" data-house="del" aria-label="Delete">${icon('erase')}</button>
         </div>
         <details class="door-help">
           <summary>Where do I find it?</summary>
