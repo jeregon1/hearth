@@ -100,7 +100,8 @@
   background: var(--key); backdrop-filter: none; -webkit-backdrop-filter: none;
   box-shadow: 0 -4px 0 0 #0c0b10, 0 4px 0 0 #0c0b10, -4px 0 0 0 #0c0b10, 4px 0 0 0 #0c0b10, 0 18px 40px -10px #000;
 }
-[data-skin="8bit"] .dock-btn { font-size: 10px; text-transform: uppercase; background: #3a3946; line-height: 1.6; }
+[data-skin="8bit"] .dock-btn { font-size: 10px; text-transform: uppercase; background: #3a3946; line-height: 1.6; white-space: normal; }
+[data-skin="8bit"] .dock-btn + .dock-btn { padding: 0 4px 0 12px; }
 [data-skin="8bit"] .dock-btn.pressed { transform: translateY(3px); }
 [data-skin="8bit"] .hold .charge { background: repeating-linear-gradient(90deg, var(--signal) 0 8px, var(--signal-deep) 8px 12px); transition-timing-function: steps(10, end); }
 [data-skin="8bit"] .hold.charging .charge { transition-timing-function: steps(12, end); }
