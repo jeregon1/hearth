@@ -168,6 +168,8 @@ body.selecting .colophon { padding-bottom: 300px; }
 [data-skin="8bit"] body:not(.selecting) .select-btn, [data-skin="8bit"] .say-text, [data-skin="8bit"] .ed-builder output, [data-skin="8bit"] .ed-days button:not(.active) { color: #1c1b24; }
 [data-skin="8bit"] .ed-days input[type="time"] { color: #1c1b24; color-scheme: light; }
 [data-skin="8bit"] .scene-card small, [data-skin="8bit"] .ed-builder .ghost, [data-skin="8bit"] .ed-builder .vol-pick small, [data-skin="8bit"] .wake-row small { color: #55525f; }
+[data-skin="8bit"] :is(.bulk-act, .ed-what button) small { line-height: 1.5; }
+[data-skin="8bit"] .say-ex .chip { background: var(--body); }
 [data-skin="8bit"] .bulkbar { background: var(--key); box-shadow: 0 0 0 4px #0c0b10, 0 0 0 8px var(--lcd-3); }
 [data-skin="8bit"] .bulk-head b { font-size: 10px; }
 [data-skin="8bit"] .unit.selected { box-shadow: 0 -4px 0 0 var(--lcd-3), 0 4px 0 0 var(--lcd-3), -4px 0 0 0 var(--lcd-3), 4px 0 0 0 var(--lcd-3); }
